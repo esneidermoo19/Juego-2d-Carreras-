@@ -1,0 +1,5 @@
+NEON DRAG - version Godot 4.4
+Abrir: Godot 4.4 > Importar > project.godot > F5 (la primera vez importa el audio, tarda unos segundos).
+Incluye: menu, CARRERA, PERSECUCION, ATRACO, garaje, sala de motores, ajustes, guardado y audio.
+Todo se dibuja por codigo (scripts/ctx.gd imita el canvas 2D de la version web).
+Audio: carpeta audio/ (generada con tools/build_audio.py desde las muestras de la version web).
