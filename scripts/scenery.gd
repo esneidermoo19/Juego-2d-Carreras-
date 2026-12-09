@@ -84,10 +84,11 @@ static func sky(ctx: Ctx, id: String) -> void:
 		for i in range(110):
 			var big := hash_n(i + 3) < 0.15
 			_stars.append([hash_n(i) * Cfg.W, hash_n(i + 50) * h * 0.6, 2.0 if big else 1.0, 0.3 + hash_n(i + 9) * 0.7])
-	for s in _stars:
-		ctx.global_alpha = s[3]
-		ctx.fill_rect(s[0], s[1], s[2], s[2])
-	ctx.global_alpha = 1.0
+	ctx.cached("stars", Vector2.ZERO, func():
+		for s in _stars:
+			ctx.global_alpha = s[3]
+			ctx.fill_rect(s[0], s[1], s[2], s[2])
+		ctx.global_alpha = 1.0)
 	if st.has("moon"):
 		var mg := ctx.create_radial_gradient(990, 110, 10, 990, 110, 120)
 		mg.add_stop(0, "rgba(255,240,255,.5)"); mg.add_stop(1, "rgba(255,240,255,0)")
@@ -136,7 +137,7 @@ static func build_layers(sid: String) -> Array:
 	var st: Dictionary = STYLES[sid]
 	var res := []
 	for L in st["layers"]:
-		var out := {"f": L["f"], "col": L["col"], "win": L.get("win", ""), "b": [], "period": 0.0}
+		var out := {"f": L["f"], "col": L["col"], "win": L.get("win", ""), "b": [], "period": 0.0, "key": "%s/%d:" % [sid, res.size()]}
 		var total := 0.0
 		for k in L["kinds"]:
 			total += k[1]
@@ -166,8 +167,21 @@ static func windows(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary) -> void:
 		ctx.fill_rect(sx + w[i], SIDE - b["h"] + w[i + 1], 5, 7)
 	ctx.global_alpha = 1.0
 
-static func draw_building(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary, t: float) -> void:
+static func draw_building(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary, t: float, mode: int = 0) -> void:
 	var top: float = SIDE - b["h"]
+	if mode == 2:
+		match b["kind"]:
+			"crane":
+				ctx.fill_style = "#ff2040" if sin(t * 3 + b["x"]) > 0 else "#601020"
+				ctx.begin_path(); ctx.arc(sx - 38, top - 6, 3, 0, TAU); ctx.fill()
+			"chimney":
+				ctx.fill_style = "#ff2040" if sin(t * 2.4 + b["x"]) > 0 else "#601020"
+				ctx.begin_path(); ctx.arc(sx + b["w"] / 2, top - 3, 3, 0, TAU); ctx.fill()
+				var g2 := ctx.create_radial_gradient(sx + b["w"] / 2, top - 16, 2, sx + b["w"] / 2, top - 16, 60)
+				g2.add_stop(0, "rgba(255,120,60,.3)"); g2.add_stop(1, "rgba(255,120,60,0)")
+				ctx.global_composite_operation = "lighter"; ctx.fill_style = g2; ctx.fill_rect(sx - 60, top - 80, b["w"] + 120, 120)
+				ctx.global_composite_operation = "source-over"
+		return
 	match b["kind"]:
 		"tower":
 			ctx.fill_style = L["col"]; ctx.fill_rect(sx, top, b["w"], b["h"])
@@ -206,8 +220,7 @@ static func draw_building(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary, t: 
 			ctx.fill_rect(sx - 40, top - 4, b["w"] + 90, 8)
 			ctx.fill_rect(sx + b["w"] * 0.38, top - 18, 22, 16)
 			ctx.fill_rect(sx - 30, top + 4, 2, 50)
-			ctx.fill_style = "#ff2040" if sin(t * 3 + b["x"]) > 0 else "#601020"
-			ctx.begin_path(); ctx.arc(sx - 38, top - 6, 3, 0, TAU); ctx.fill()
+			if mode == 0: draw_building(ctx, b, sx, L, t, 2)
 		"tank":
 			ctx.fill_style = L["col"]; ctx.fill_rect(sx, top, b["w"], b["h"])
 			ctx.begin_path(); ctx.ellipse(sx + b["w"] / 2, top, b["w"] / 2, b["w"] * 0.16, 0, PI, TAU); ctx.fill()
@@ -220,12 +233,7 @@ static func draw_building(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary, t: 
 		"chimney":
 			ctx.fill_style = L["col"]; ctx.fill_rect(sx, top, b["w"], b["h"])
 			ctx.fill_style = "rgba(255,70,70,.45)"; ctx.fill_rect(sx, top + 10, b["w"], 8); ctx.fill_rect(sx, top + 32, b["w"], 8)
-			ctx.fill_style = "#ff2040" if sin(t * 2.4 + b["x"]) > 0 else "#601020"
-			ctx.begin_path(); ctx.arc(sx + b["w"] / 2, top - 3, 3, 0, TAU); ctx.fill()
-			var g := ctx.create_radial_gradient(sx + b["w"] / 2, top - 16, 2, sx + b["w"] / 2, top - 16, 60)
-			g.add_stop(0, "rgba(255,120,60,.3)"); g.add_stop(1, "rgba(255,120,60,0)")
-			ctx.global_composite_operation = "lighter"; ctx.fill_style = g; ctx.fill_rect(sx - 60, top - 80, b["w"] + 120, 120)
-			ctx.global_composite_operation = "source-over"
+			if mode == 0: draw_building(ctx, b, sx, L, t, 2)
 		"factory":
 			ctx.fill_style = L["col"]; ctx.fill_rect(sx, top, b["w"], b["h"])
 			var fx := sx
@@ -237,12 +245,17 @@ static func draw_building(ctx: Ctx, b: Dictionary, sx: float, L: Dictionary, t: 
 
 static func layer(ctx: Ctx, L: Dictionary, cam_x: float, t: float) -> void:
 	var off := fposmod(cam_x * L["f"], L["period"])
+	var lk: String = L["key"]
 	for k in range(2):
-		for b in L["b"]:
+		for bi in range(L["b"].size()):
+			var b: Dictionary = L["b"][bi]
 			var sx: float = b["x"] - off + k * L["period"]
 			if sx > Cfg.W or sx + b["w"] + 40 < 0:
 				continue
-			draw_building(ctx, b, sx, L, t)
+			# parte estática en caché (se dibuja en x=0 y se desplaza); luces animadas aparte
+			ctx.cached(lk + str(bi), Vector2(sx, 0), func(): draw_building(ctx, b, 0.0, L, t, 1))
+			if b["kind"] == "crane" or b["kind"] == "chimney":
+				draw_building(ctx, b, sx, L, t, 2)
 
 # ---------- Pista ----------
 static func road(ctx: Ctx, cam_x: float, rd: Dictionary, lanes: Array) -> void:

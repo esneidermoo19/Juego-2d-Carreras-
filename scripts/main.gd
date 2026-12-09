@@ -15,6 +15,10 @@ var app := {
 	"shake": 0.0, "menu_cam": -250.0, "wheel": 0.0, "garage_idx": 0, "fire_t": 0.0, "alert": 0.0,
 	"zoom": 0.0, "cine": null, "flash_loot": 0.0, "eng_idx": 0,
 }
+var show_fps := false
+var _fps_t := 0.0
+var _fps_n := 0
+var _fps_txt := ""
 var shot_mode := false
 var shot_frames := 0
 var shot_scene := ""
@@ -31,6 +35,9 @@ func _ready() -> void:
 		if s["id"] == D["scene"]: ok = true
 	if not ok: D["scene"] = Cfg.SCENES[0]["id"]
 	ctx = Ctx.new(self)
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("(window.parent && window.parent.location ? window.parent.location.search : '') + window.location.search", true)
+		if q is String and q.contains("fps"): show_fps = true
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot="):
 			shot_mode = true; shot_scene = a.substr(7)
@@ -81,6 +88,16 @@ func _frame(delta: float) -> void:
 	if app["next"] != "":
 		app["scene"] = app["next"]; app["next"] = ""
 		enter(app["scene"])
+	if pr(KEY_F3): show_fps = not show_fps
+	if show_fps:
+		_fps_t += delta; _fps_n += 1
+		if _fps_t >= 1.0:
+			_fps_txt = "%d FPS · %.1f ms script" % [_fps_n, _acc_us / 1000.0 / maxf(1, _fps_n)]
+			if OS.has_feature("web"): print("FPS ", _fps_txt)
+			_fps_t = 0.0; _fps_n = 0; _acc_us = 0
+		ctx.font_size = 16; ctx.text_align = "left"; ctx.text_baseline = "top"
+		ctx.fill_style = "rgba(0,0,0,0.6)"; ctx.fill_rect(6, 6, 230, 26)
+		ctx.fill_style = "#7cff6b"; ctx.fill_text(_fps_txt, 12, 10)
 	ctx.finish()
 	if shot_mode: _shot_tick()
 	GInput.end_frame()

@@ -389,165 +389,167 @@ static func car(ctx: Ctx, o: Dictionary) -> void:
 	# carrocería
 	ctx.save()
 	ctx.translate(rearX, -r); ctx.rotate(-squat * 0.035); ctx.translate(-rearX, r)
-
-	if lights:
-		var bg := ctx.create_linear_gradient(L, 0, L + 260 * scale, 0)
-		bg.add_stop(0, "rgba(255,240,180,.28)"); bg.add_stop(1, "rgba(255,240,180,0)")
-		ctx.fill_style = bg
-		ctx.begin_path(); ctx.move_to(L, belt + 0.1 * s); ctx.line_to(L + 260 * scale, belt - 10 * scale)
-		ctx.line_to(L + 260 * scale, -c + 14 * scale); ctx.line_to(L, belt + 0.28 * s); ctx.fill()
-
-	var grad := ctx.create_linear_gradient(0, -Ht, 0, bottom)
-	grad.add_stop(0, shade(color, 0.35)); grad.add_stop(0.5, color); grad.add_stop(1, shade(color, -0.5))
-	ctx.fill_style = grad
-	body.call(); ctx.fill()
-
-	ctx.save()
-	body.call(); ctx.clip()
-	if police:
-		ctx.fill_style = "#12161f"; ctx.fill_rect(0.10 * L, belt + 0.20 * s, 0.80 * L, Ht)
-		ctx.fill_style = "#2b6cff"; ctx.fill_rect(0, belt + 0.15 * s, L, 0.045 * s)
-		ctx.fill_style = "#ff2040"; ctx.fill_rect(0, belt + 0.195 * s, L, 0.02 * s)
-		ctx.fill_style = "#fff"; ctx.font_size = 0.15 * s; ctx.font_weight = 800; ctx.text_align = "center"; ctx.text_baseline = "middle"
-		ctx.fill_text("POLICÍA", 0.50 * L, belt + 0.36 * s)
-		ctx.fill_style = "#ffd400"; ctx.begin_path(); ctx.arc(0.84 * L, belt + 0.34 * s, 0.05 * s, 0, TAU); ctx.fill()
-	elif sh.has("stripe"):
-		ctx.fill_style = sh["stripe"]; ctx.global_alpha = 0.9
-		ctx.fill_rect(0, belt + 0.20 * s, L, 0.045 * s)
-		ctx.fill_rect(0, belt + 0.28 * s, L, 0.02 * s)
-		ctx.global_alpha = 1.0
-	ctx.restore()
-
-	var win := func():
-		ctx.begin_path()
-		ctx.move_to((c0 + 0.02) * L, belt - 0.02 * s)
-		ctx.line_to((roofX0 + 0.01) * L, -Ht + 0.06 * s)
-		ctx.line_to((roofX1 - 0.005) * L, -Ht + 0.06 * s)
-		ctx.line_to((c1 - 0.005) * L, belt - 0.02 * s)
-		ctx.close_path()
-	var wg := ctx.create_linear_gradient(0, -Ht, 0, belt)
-	wg.add_stop(0, "#2b4a7a"); wg.add_stop(1, "#0b1a33")
-	ctx.fill_style = wg; win.call(); ctx.fill()
-	ctx.save(); win.call(); ctx.clip()
-	ctx.fill_style = "rgba(255,255,255,.13)"
-	var gx := (c0 + 0.1) * L
-	ctx.begin_path(); ctx.move_to(gx, belt); ctx.line_to(gx + 0.08 * L, belt); ctx.line_to(gx + 0.2 * L, -Ht); ctx.line_to(gx + 0.12 * L, -Ht); ctx.fill()
-	ctx.restore()
-	if driver:
-		ctx.save(); win.call(); ctx.clip()
-		var dx0 := (roofX0 + (roofX1 - roofX0) * 0.66) * L
-		var hr := minf(0.13 * s, cabH * 0.28); var dy0 := belt - minf(0.2 * s, cabH * 0.5)
-		ctx.fill_style = "#16264d" if police else "#1a1c28"; ctx.fill_rect(dx0 - 0.18 * s, dy0 + hr * 0.7, 0.34 * s, 0.4 * s)
-		if police:
-			ctx.fill_style = "#e3b48a"; ctx.begin_path(); ctx.arc(dx0, dy0, hr, 0, TAU); ctx.fill()
-			ctx.fill_style = "#0b1530"; ctx.begin_path(); ctx.arc(dx0, dy0 - hr * 0.2, hr * 1.05, PI, TAU); ctx.fill()
-			ctx.fill_rect(dx0 - hr * 1.05, dy0 - hr * 0.3, hr * 2.1, hr * 0.3); ctx.fill_rect(dx0, dy0 - hr * 0.1, hr * 1.7, hr * 0.22)
-			ctx.fill_style = "#ffd400"; ctx.fill_rect(dx0 + hr * 0.2, dy0 - hr * 0.95, hr * 0.35, hr * 0.3)
-		else:
-			ctx.fill_style = "#f2f2f8"; ctx.begin_path(); ctx.arc(dx0, dy0, hr * 1.12, 0, TAU); ctx.fill()
-			ctx.fill_style = color; ctx.fill_rect(dx0 - hr * 1.1, dy0 - hr * 0.7, hr * 2.2, hr * 0.3)
-			ctx.fill_style = "#0a0d18"; ctx.fill_rect(dx0 + hr * 0.1, dy0 - hr * 0.3, hr * 1.1, hr * 0.7)
-		ctx.restore()
-	ctx.stroke_style = shade(color, -0.3); ctx.line_width = 2 * scale
 	var mid := (roofX0 + roofX1) / 2 * L
-	ctx.begin_path(); ctx.move_to(mid, belt - 0.02 * s); ctx.line_to(mid + 0.01 * L, -Ht + 0.06 * s); ctx.stroke()
+	var ck := "car|%d|%s|%.3f|%d%d%d%d" % [sh.hash(), str(color), scale, int(lights), int(brake), int(driver), int(police)]
+	ctx.cached(ck, Vector2.ZERO, func():
 
-	ctx.stroke_style = "rgba(0,0,0,.35)"; ctx.line_width = 1 * scale
-	ctx.begin_path()
-	ctx.move_to((c0 + 0.06) * L, belt + 0.02 * s); ctx.line_to((c0 + 0.06) * L, bottom - 0.05 * s)
-	ctx.move_to((c1 - 0.04) * L, belt + 0.02 * s); ctx.line_to((c1 - 0.04) * L, bottom - 0.05 * s)
-	ctx.stroke()
-	ctx.fill_style = "rgba(255,255,255,.7)"; ctx.fill_rect((c1 - 0.13) * L, belt + 0.07 * s, 0.05 * L, 0.025 * s)
-	ctx.fill_style = shade(color, -0.2)
-	ctx.begin_path(); ctx.ellipse((c1 + 0.01) * L, belt - 0.03 * s, 0.035 * L, 0.03 * s, 0, 0, TAU); ctx.fill()
+		if lights:
+			var bg := ctx.create_linear_gradient(L, 0, L + 260 * scale, 0)
+			bg.add_stop(0, "rgba(255,240,180,.28)"); bg.add_stop(1, "rgba(255,240,180,0)")
+			ctx.fill_style = bg
+			ctx.begin_path(); ctx.move_to(L, belt + 0.1 * s); ctx.line_to(L + 260 * scale, belt - 10 * scale)
+			ctx.line_to(L + 260 * scale, -c + 14 * scale); ctx.line_to(L, belt + 0.28 * s); ctx.fill()
 
-	ctx.stroke_style = "rgba(255,255,255,.35)"; ctx.line_width = 1.2 * scale
-	ctx.begin_path(); ctx.move_to(0.06 * L, belt + 0.04 * s); ctx.line_to(0.92 * L, belt + 0.04 * s + nose * s * 0.9); ctx.stroke()
-	ctx.stroke_style = "rgba(0,0,0,.35)"
-	ctx.begin_path(); ctx.move_to(0.04 * L, bottom - 0.2 * s); ctx.line_to(0.96 * L, bottom - 0.2 * s); ctx.stroke()
+		var grad := ctx.create_linear_gradient(0, -Ht, 0, bottom)
+		grad.add_stop(0, shade(color, 0.35)); grad.add_stop(0.5, color); grad.add_stop(1, shade(color, -0.5))
+		ctx.fill_style = grad
+		body.call(); ctx.fill()
 
-	if sh.get("vents", false):
-		ctx.fill_style = "#090610"
-		ctx.begin_path(); ctx.move_to(0.22 * L, belt + 0.1 * s); ctx.line_to(0.36 * L, belt + 0.14 * s); ctx.line_to(0.36 * L, belt + 0.30 * s); ctx.line_to(0.22 * L, belt + 0.28 * s); ctx.fill()
-		ctx.stroke_style = "rgba(255,255,255,.25)"; ctx.line_width = 1 * scale
-		for i in range(3):
-			var yy := belt + 0.15 * s + i * 0.045 * s
-			ctx.begin_path(); ctx.move_to(0.23 * L, yy); ctx.line_to(0.35 * L, yy + 0.015 * s); ctx.stroke()
-	if sh.get("scoop", false):
-		var hy := belt + nose * s * 0.6
-		ctx.fill_style = "#0c0814"
-		ctx.begin_path(); ctx.move_to(0.76 * L, hy); ctx.line_to(0.79 * L, hy - 0.09 * s); ctx.line_to(0.88 * L, hy - 0.09 * s); ctx.line_to(0.90 * L, hy + 0.02 * s); ctx.fill()
-	if sh.get("bed", false):
-		ctx.stroke_style = "rgba(255,255,255,.4)"; ctx.line_width = 1.4 * scale
-		ctx.begin_path(); ctx.move_to(0.03 * L, belt - 0.03 * s); ctx.line_to((c0 - 0.01) * L, belt - 0.03 * s); ctx.stroke()
-		ctx.stroke_style = "rgba(0,0,0,.4)"
-		ctx.begin_path(); ctx.move_to(0.07 * L, belt); ctx.line_to(0.07 * L, bottom - 0.05 * s); ctx.stroke()
-	if sh.get("chrome", false):
-		ctx.fill_style = "#cfd3dd"
-		ctx.fill_rect(0.955 * L, bottom - 0.30 * s, 0.055 * L, 0.13 * s)
-		ctx.fill_rect(-0.02 * L, bottom - 0.30 * s, 0.055 * L, 0.13 * s)
-		ctx.fill_rect(0.05 * L, belt + 0.01 * s, (c0 - 0.05) * L, 0.02 * s)
-	if sh.has("led"):
-		ctx.global_composite_operation = "lighter"
-		ctx.stroke_style = sh["led"]; ctx.line_width = 1.6 * scale; ctx.shadow_color = Ctx.color(sh["led"]); ctx.shadow_blur = 8 * scale
-		ctx.begin_path(); ctx.move_to(0.10 * L, belt + 0.38 * s); ctx.line_to(0.92 * L, belt + 0.38 * s); ctx.stroke()
-		ctx.shadow_blur = 0; ctx.global_composite_operation = "source-over"
-
-	ctx.fill_style = shade(color, -0.55)
-	var sp = sh.get("spoiler", "")
-	if sp == "wing":
-		ctx.fill_rect(0.04 * L, belt - 0.30 * s, 0.02 * L, 0.30 * s)
-		ctx.fill_rect(0.12 * L, belt - 0.30 * s, 0.02 * L, 0.30 * s)
-		ctx.fill_style = "#10131c"; ctx.fill_rect(-0.04 * L, belt - 0.38 * s, 0.22 * L, 0.07 * s)
-		ctx.fill_style = shade(color, -0.2); ctx.fill_rect(-0.04 * L, belt - 0.46 * s, 0.015 * L, 0.2 * s)
-	elif sp == "duck":
-		ctx.fill_rect(-0.01 * L, belt - 0.13 * s, 0.08 * L, 0.05 * s)
-	elif sp == "lip":
-		ctx.fill_rect(0, belt - 0.05 * s, 0.06 * L, 0.04 * s)
-
-	if police or sh.get("bar", false):
-		var bw := (0.26 if police else 0.18) * L; var bx := mid - bw / 2; var bh := (0.10 if police else 0.07) * s; var by := -Ht - bh
-		ctx.fill_style = "#0c0c12"; ctx.fill_rect(bx - 2, by + bh * 0.7, bw + 4, bh * 0.4)
+		ctx.save()
+		body.call(); ctx.clip()
 		if police:
-			var red := int(floorf(t * 7)) % 2 == 0; var lw := bw / 2 - 2
-			ctx.fill_style = "#ff2040" if red else "#4a1020"; ctx.begin_path(); ctx.round_rect(bx, by, lw, bh, 3); ctx.fill()
-			ctx.fill_style = "#10265a" if red else "#2b8cff"; ctx.begin_path(); ctx.round_rect(bx + lw + 4, by, lw, bh, 3); ctx.fill()
-			ctx.fill_style = "rgba(255,255,255,.55)"; ctx.fill_rect(bx + 2, by + 1, lw - 4, bh * 0.25); ctx.fill_rect(bx + lw + 6, by + 1, lw - 4, bh * 0.25)
+			ctx.fill_style = "#12161f"; ctx.fill_rect(0.10 * L, belt + 0.20 * s, 0.80 * L, Ht)
+			ctx.fill_style = "#2b6cff"; ctx.fill_rect(0, belt + 0.15 * s, L, 0.045 * s)
+			ctx.fill_style = "#ff2040"; ctx.fill_rect(0, belt + 0.195 * s, L, 0.02 * s)
+			ctx.fill_style = "#fff"; ctx.font_size = 0.15 * s; ctx.font_weight = 800; ctx.text_align = "center"; ctx.text_baseline = "middle"
+			ctx.fill_text("POLICÍA", 0.50 * L, belt + 0.36 * s)
+			ctx.fill_style = "#ffd400"; ctx.begin_path(); ctx.arc(0.84 * L, belt + 0.34 * s, 0.05 * s, 0, TAU); ctx.fill()
+		elif sh.has("stripe"):
+			ctx.fill_style = sh["stripe"]; ctx.global_alpha = 0.9
+			ctx.fill_rect(0, belt + 0.20 * s, L, 0.045 * s)
+			ctx.fill_rect(0, belt + 0.28 * s, L, 0.02 * s)
+			ctx.global_alpha = 1.0
+		ctx.restore()
+
+		var win := func():
+			ctx.begin_path()
+			ctx.move_to((c0 + 0.02) * L, belt - 0.02 * s)
+			ctx.line_to((roofX0 + 0.01) * L, -Ht + 0.06 * s)
+			ctx.line_to((roofX1 - 0.005) * L, -Ht + 0.06 * s)
+			ctx.line_to((c1 - 0.005) * L, belt - 0.02 * s)
+			ctx.close_path()
+		var wg := ctx.create_linear_gradient(0, -Ht, 0, belt)
+		wg.add_stop(0, "#2b4a7a"); wg.add_stop(1, "#0b1a33")
+		ctx.fill_style = wg; win.call(); ctx.fill()
+		ctx.save(); win.call(); ctx.clip()
+		ctx.fill_style = "rgba(255,255,255,.13)"
+		var gx := (c0 + 0.1) * L
+		ctx.begin_path(); ctx.move_to(gx, belt); ctx.line_to(gx + 0.08 * L, belt); ctx.line_to(gx + 0.2 * L, -Ht); ctx.line_to(gx + 0.12 * L, -Ht); ctx.fill()
+		ctx.restore()
+		if driver:
+			ctx.save(); win.call(); ctx.clip()
+			var dx0 := (roofX0 + (roofX1 - roofX0) * 0.66) * L
+			var hr := minf(0.13 * s, cabH * 0.28); var dy0 := belt - minf(0.2 * s, cabH * 0.5)
+			ctx.fill_style = "#16264d" if police else "#1a1c28"; ctx.fill_rect(dx0 - 0.18 * s, dy0 + hr * 0.7, 0.34 * s, 0.4 * s)
+			if police:
+				ctx.fill_style = "#e3b48a"; ctx.begin_path(); ctx.arc(dx0, dy0, hr, 0, TAU); ctx.fill()
+				ctx.fill_style = "#0b1530"; ctx.begin_path(); ctx.arc(dx0, dy0 - hr * 0.2, hr * 1.05, PI, TAU); ctx.fill()
+				ctx.fill_rect(dx0 - hr * 1.05, dy0 - hr * 0.3, hr * 2.1, hr * 0.3); ctx.fill_rect(dx0, dy0 - hr * 0.1, hr * 1.7, hr * 0.22)
+				ctx.fill_style = "#ffd400"; ctx.fill_rect(dx0 + hr * 0.2, dy0 - hr * 0.95, hr * 0.35, hr * 0.3)
+			else:
+				ctx.fill_style = "#f2f2f8"; ctx.begin_path(); ctx.arc(dx0, dy0, hr * 1.12, 0, TAU); ctx.fill()
+				ctx.fill_style = color; ctx.fill_rect(dx0 - hr * 1.1, dy0 - hr * 0.7, hr * 2.2, hr * 0.3)
+				ctx.fill_style = "#0a0d18"; ctx.fill_rect(dx0 + hr * 0.1, dy0 - hr * 0.3, hr * 1.1, hr * 0.7)
+			ctx.restore()
+		ctx.stroke_style = shade(color, -0.3); ctx.line_width = 2 * scale
+		ctx.begin_path(); ctx.move_to(mid, belt - 0.02 * s); ctx.line_to(mid + 0.01 * L, -Ht + 0.06 * s); ctx.stroke()
+
+		ctx.stroke_style = "rgba(0,0,0,.35)"; ctx.line_width = 1 * scale
+		ctx.begin_path()
+		ctx.move_to((c0 + 0.06) * L, belt + 0.02 * s); ctx.line_to((c0 + 0.06) * L, bottom - 0.05 * s)
+		ctx.move_to((c1 - 0.04) * L, belt + 0.02 * s); ctx.line_to((c1 - 0.04) * L, bottom - 0.05 * s)
+		ctx.stroke()
+		ctx.fill_style = "rgba(255,255,255,.7)"; ctx.fill_rect((c1 - 0.13) * L, belt + 0.07 * s, 0.05 * L, 0.025 * s)
+		ctx.fill_style = shade(color, -0.2)
+		ctx.begin_path(); ctx.ellipse((c1 + 0.01) * L, belt - 0.03 * s, 0.035 * L, 0.03 * s, 0, 0, TAU); ctx.fill()
+
+		ctx.stroke_style = "rgba(255,255,255,.35)"; ctx.line_width = 1.2 * scale
+		ctx.begin_path(); ctx.move_to(0.06 * L, belt + 0.04 * s); ctx.line_to(0.92 * L, belt + 0.04 * s + nose * s * 0.9); ctx.stroke()
+		ctx.stroke_style = "rgba(0,0,0,.35)"
+		ctx.begin_path(); ctx.move_to(0.04 * L, bottom - 0.2 * s); ctx.line_to(0.96 * L, bottom - 0.2 * s); ctx.stroke()
+
+		if sh.get("vents", false):
+			ctx.fill_style = "#090610"
+			ctx.begin_path(); ctx.move_to(0.22 * L, belt + 0.1 * s); ctx.line_to(0.36 * L, belt + 0.14 * s); ctx.line_to(0.36 * L, belt + 0.30 * s); ctx.line_to(0.22 * L, belt + 0.28 * s); ctx.fill()
+			ctx.stroke_style = "rgba(255,255,255,.25)"; ctx.line_width = 1 * scale
+			for i in range(3):
+				var yy := belt + 0.15 * s + i * 0.045 * s
+				ctx.begin_path(); ctx.move_to(0.23 * L, yy); ctx.line_to(0.35 * L, yy + 0.015 * s); ctx.stroke()
+		if sh.get("scoop", false):
+			var hy := belt + nose * s * 0.6
+			ctx.fill_style = "#0c0814"
+			ctx.begin_path(); ctx.move_to(0.76 * L, hy); ctx.line_to(0.79 * L, hy - 0.09 * s); ctx.line_to(0.88 * L, hy - 0.09 * s); ctx.line_to(0.90 * L, hy + 0.02 * s); ctx.fill()
+		if sh.get("bed", false):
+			ctx.stroke_style = "rgba(255,255,255,.4)"; ctx.line_width = 1.4 * scale
+			ctx.begin_path(); ctx.move_to(0.03 * L, belt - 0.03 * s); ctx.line_to((c0 - 0.01) * L, belt - 0.03 * s); ctx.stroke()
+			ctx.stroke_style = "rgba(0,0,0,.4)"
+			ctx.begin_path(); ctx.move_to(0.07 * L, belt); ctx.line_to(0.07 * L, bottom - 0.05 * s); ctx.stroke()
+		if sh.get("chrome", false):
+			ctx.fill_style = "#cfd3dd"
+			ctx.fill_rect(0.955 * L, bottom - 0.30 * s, 0.055 * L, 0.13 * s)
+			ctx.fill_rect(-0.02 * L, bottom - 0.30 * s, 0.055 * L, 0.13 * s)
+			ctx.fill_rect(0.05 * L, belt + 0.01 * s, (c0 - 0.05) * L, 0.02 * s)
+		if sh.has("led"):
 			ctx.global_composite_operation = "lighter"
-			var gcx := bx + lw / 2 if red else bx + lw * 1.5 + 4
-			var gg := ctx.create_radial_gradient(gcx, by + bh / 2, 1, gcx, by + bh / 2, 0.55 * s)
-			gg.add_stop(0, "rgba(255,40,70,.75)" if red else "rgba(60,140,255,.75)"); gg.add_stop(1, "rgba(0,0,0,0)")
-			ctx.fill_style = gg; ctx.fill_rect(gcx - 0.6 * s, by - 0.5 * s, 1.2 * s, 1.1 * s)
-			ctx.global_composite_operation = "source-over"
+			ctx.stroke_style = sh["led"]; ctx.line_width = 1.6 * scale; ctx.shadow_color = Ctx.color(sh["led"]); ctx.shadow_blur = 8 * scale
+			ctx.begin_path(); ctx.move_to(0.10 * L, belt + 0.38 * s); ctx.line_to(0.92 * L, belt + 0.38 * s); ctx.stroke()
+			ctx.shadow_blur = 0; ctx.global_composite_operation = "source-over"
+
+		ctx.fill_style = shade(color, -0.55)
+		var sp = sh.get("spoiler", "")
+		if sp == "wing":
+			ctx.fill_rect(0.04 * L, belt - 0.30 * s, 0.02 * L, 0.30 * s)
+			ctx.fill_rect(0.12 * L, belt - 0.30 * s, 0.02 * L, 0.30 * s)
+			ctx.fill_style = "#10131c"; ctx.fill_rect(-0.04 * L, belt - 0.38 * s, 0.22 * L, 0.07 * s)
+			ctx.fill_style = shade(color, -0.2); ctx.fill_rect(-0.04 * L, belt - 0.46 * s, 0.015 * L, 0.2 * s)
+		elif sp == "duck":
+			ctx.fill_rect(-0.01 * L, belt - 0.13 * s, 0.08 * L, 0.05 * s)
+		elif sp == "lip":
+			ctx.fill_rect(0, belt - 0.05 * s, 0.06 * L, 0.04 * s)
+
+		if police or sh.get("bar", false):
+			var bw := (0.26 if police else 0.18) * L; var bx := mid - bw / 2; var bh := (0.10 if police else 0.07) * s; var by := -Ht - bh
+			ctx.fill_style = "#0c0c12"; ctx.fill_rect(bx - 2, by + bh * 0.7, bw + 4, bh * 0.4)
+			if police:
+				var red := int(floorf(t * 7)) % 2 == 0; var lw := bw / 2 - 2
+				ctx.fill_style = "#ff2040" if red else "#4a1020"; ctx.begin_path(); ctx.round_rect(bx, by, lw, bh, 3); ctx.fill()
+				ctx.fill_style = "#10265a" if red else "#2b8cff"; ctx.begin_path(); ctx.round_rect(bx + lw + 4, by, lw, bh, 3); ctx.fill()
+				ctx.fill_style = "rgba(255,255,255,.55)"; ctx.fill_rect(bx + 2, by + 1, lw - 4, bh * 0.25); ctx.fill_rect(bx + lw + 6, by + 1, lw - 4, bh * 0.25)
+				ctx.global_composite_operation = "lighter"
+				var gcx := bx + lw / 2 if red else bx + lw * 1.5 + 4
+				var gg := ctx.create_radial_gradient(gcx, by + bh / 2, 1, gcx, by + bh / 2, 0.55 * s)
+				gg.add_stop(0, "rgba(255,40,70,.75)" if red else "rgba(60,140,255,.75)"); gg.add_stop(1, "rgba(0,0,0,0)")
+				ctx.fill_style = gg; ctx.fill_rect(gcx - 0.6 * s, by - 0.5 * s, 1.2 * s, 1.1 * s)
+				ctx.global_composite_operation = "source-over"
+			else:
+				ctx.fill_style = "#fff3c4"; ctx.fill_rect(bx + 1, by + 1, bw - 2, bh - 2)
+		if police:
+			ctx.fill_style = "#0c0c12"; ctx.begin_path(); ctx.round_rect(0.975 * L, bottom - 0.38 * s, 0.05 * L, 0.34 * s, 3); ctx.fill()
+			ctx.fill_style = "#3a3e4c"; ctx.fill_rect(0.99 * L, bottom - 0.34 * s, 0.02 * L, 0.26 * s)
+
+		ctx.fill_style = "#fff7c2"
+		var lamp = sh.get("lamp", "")
+		if lamp == "slim":
+			ctx.begin_path(); ctx.move_to(0.93 * L, belt + 0.05 * s); ctx.line_to(0.995 * L, belt + 0.10 * s)
+			ctx.line_to(0.99 * L, belt + 0.17 * s); ctx.line_to(0.94 * L, belt + 0.13 * s); ctx.fill()
+		elif lamp == "round":
+			ctx.begin_path(); ctx.arc(0.955 * L, belt + 0.14 * s, 0.1 * s, 0, TAU); ctx.fill()
+			ctx.stroke_style = "#cfd3dd"; ctx.line_width = 1.2 * scale; ctx.stroke()
 		else:
-			ctx.fill_style = "#fff3c4"; ctx.fill_rect(bx + 1, by + 1, bw - 2, bh - 2)
-	if police:
-		ctx.fill_style = "#0c0c12"; ctx.begin_path(); ctx.round_rect(0.975 * L, bottom - 0.38 * s, 0.05 * L, 0.34 * s, 3); ctx.fill()
-		ctx.fill_style = "#3a3e4c"; ctx.fill_rect(0.99 * L, bottom - 0.34 * s, 0.02 * L, 0.26 * s)
+			ctx.begin_path(); ctx.ellipse(0.965 * L, belt + 0.14 * s, 0.07 * s, 0.1 * s, 0, 0, TAU); ctx.fill()
+		ctx.fill_style = "#ff5060" if brake else "#ff2040"
+		ctx.fill_rect(0, belt + 0.06 * s, (0.09 if sh.has("led") else 0.05) * s, 0.14 * s)
+		if brake:
+			ctx.global_composite_operation = "lighter"
+			var rg := ctx.create_radial_gradient(0, belt + 0.12 * s, 1, 0, belt + 0.12 * s, 0.7 * s)
+			rg.add_stop(0, "rgba(255,40,60,.6)"); rg.add_stop(1, "rgba(255,40,60,0)")
+			ctx.fill_style = rg; ctx.fill_rect(-0.7 * s, belt - 0.6 * s, 1.4 * s, 1.4 * s)
+			ctx.global_composite_operation = "source-over"
 
-	ctx.fill_style = "#fff7c2"
-	var lamp = sh.get("lamp", "")
-	if lamp == "slim":
-		ctx.begin_path(); ctx.move_to(0.93 * L, belt + 0.05 * s); ctx.line_to(0.995 * L, belt + 0.10 * s)
-		ctx.line_to(0.99 * L, belt + 0.17 * s); ctx.line_to(0.94 * L, belt + 0.13 * s); ctx.fill()
-	elif lamp == "round":
-		ctx.begin_path(); ctx.arc(0.955 * L, belt + 0.14 * s, 0.1 * s, 0, TAU); ctx.fill()
-		ctx.stroke_style = "#cfd3dd"; ctx.line_width = 1.2 * scale; ctx.stroke()
-	else:
-		ctx.begin_path(); ctx.ellipse(0.965 * L, belt + 0.14 * s, 0.07 * s, 0.1 * s, 0, 0, TAU); ctx.fill()
-	ctx.fill_style = "#ff5060" if brake else "#ff2040"
-	ctx.fill_rect(0, belt + 0.06 * s, (0.09 if sh.has("led") else 0.05) * s, 0.14 * s)
-	if brake:
-		ctx.global_composite_operation = "lighter"
-		var rg := ctx.create_radial_gradient(0, belt + 0.12 * s, 1, 0, belt + 0.12 * s, 0.7 * s)
-		rg.add_stop(0, "rgba(255,40,60,.6)"); rg.add_stop(1, "rgba(255,40,60,0)")
-		ctx.fill_style = rg; ctx.fill_rect(-0.7 * s, belt - 0.6 * s, 1.4 * s, 1.4 * s)
-		ctx.global_composite_operation = "source-over"
-
-	ctx.fill_style = "#12121a"
-	var ex_y: Array = [bottom - 0.08 * s, bottom - 0.2 * s] if sh.get("twin", false) else [bottom - 0.1 * s]
-	for ey in ex_y:
-		ctx.begin_path(); ctx.ellipse(-0.005 * L, ey, 0.03 * s, 0.045 * s, 0, 0, TAU); ctx.fill()
+		ctx.fill_style = "#12121a"
+		var ex_y: Array = [bottom - 0.08 * s, bottom - 0.2 * s] if sh.get("twin", false) else [bottom - 0.1 * s]
+		for ey in ex_y:
+			ctx.begin_path(); ctx.ellipse(-0.005 * L, ey, 0.03 * s, 0.045 * s, 0, 0, TAU); ctx.fill())
 	ctx.restore()
 
 	# pasos de rueda y ruedas

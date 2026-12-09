@@ -199,7 +199,7 @@
   function openGame() {
     if (!screenEl.firstChild) {
       const f = document.createElement('iframe');
-      f.src = 'play/index.html'; f.allow = 'autoplay; fullscreen; gamepad'; f.allowFullscreen = true;
+      f.src = 'play/neondrag.html'; f.allow = 'autoplay; fullscreen; gamepad'; f.allowFullscreen = true;
       screenEl.appendChild(f);
     }
     player.classList.add('open'); document.body.style.overflow = 'hidden';
@@ -225,7 +225,7 @@
   let preloaded = false;
   function preload() {
     if (preloaded) return; preloaded = true;
-    for (const f of ['play/index.js', 'play/index.wasm', 'play/index.pck'])
+    for (const f of ['play/neondrag.js', 'play/neondrag.wasm', 'play/neondrag.pck'])
       fetch(f, { priority: 'low' }).catch(() => {});
   }
   const conn = navigator.connection || {};

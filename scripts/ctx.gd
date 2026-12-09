@@ -88,6 +88,14 @@ var _bp0 := PackedVector2Array(); var _bc0 := PackedColorArray(); var _bi0 := Pa
 var _bp1 := PackedVector2Array(); var _bc1 := PackedColorArray(); var _bi1 := PackedInt32Array()
 
 func _flush_batch(k: int) -> void:
+	if _rec:
+		if k == 0 and not _bi0.is_empty():
+			_rec_cmds.append([0, _bp0.duplicate(), _bc0.duplicate(), _bi0.duplicate(), null, null])
+			_bp0.clear(); _bc0.clear(); _bi0.clear()
+		elif k == 1 and not _bi1.is_empty():
+			_rec_cmds.append([1, _bp1.duplicate(), _bc1.duplicate(), _bi1.duplicate(), null, null])
+			_bp1.clear(); _bc1.clear(); _bi1.clear()
+		return
 	if k == 0:
 		if _bi0.is_empty(): return
 		RenderingServer.canvas_item_add_triangle_array(rid_base, _bi0, _bp0, _bc0)
@@ -163,6 +171,60 @@ func _batch_line(src: PackedVector2Array, w: float, c: Color) -> void:
 		idx[j] = a; idx[j + 1] = a + 1; idx[j + 2] = a + 2
 		idx[j + 3] = a + 1; idx[j + 4] = a + 3; idx[j + 5] = a + 2
 	_batch_add(verts, idx, c)
+
+# ---------- Caché de geometría ----------
+# cached(key, offset, fn): la primera vez graba lo que dibuja fn() (triángulos sólidos, degradados y brillos),
+# relativo a la transformación actual + offset; después lo reenvía tal cual con unas pocas llamadas al servidor.
+# fn debe dibujar siempre lo mismo para la misma clave. Si usa texto no se guarda (se dibuja directo siempre).
+static var _geo := {}
+var _rec := false
+var _rec_bad := false
+var _rec_cmds: Array = []
+
+func cached(key: String, offset: Vector2, fn: Callable) -> void:
+	var t := m * Transform2D(0.0, offset)
+	var e = _geo.get(key)
+	if e != null:
+		if e.is_empty():
+			var sv := m; m = t; fn.call(); m = sv
+			return
+		_replay(e, t)
+		return
+	if _geo.size() > 4000:
+		_geo.clear()
+	finish()
+	var saved := m
+	m = t
+	_rec = true; _rec_bad = false; _rec_cmds = []
+	fn.call()
+	_flush_batch(0); _flush_batch(1)
+	_rec = false
+	if _rec_bad:
+		_geo[key] = []
+		fn.call()          # no se pudo grabar: dibujar de verdad
+		m = saved
+		return
+	m = saved
+	var inv := t.affine_inverse()
+	for c in _rec_cmds:
+		c[1] = inv * c[1]
+	_geo[key] = _rec_cmds
+	_replay(_rec_cmds, t)
+
+func _replay(cmds: Array, t: Transform2D) -> void:
+	finish()
+	var last_rid := RID()
+	for c in cmds:
+		var rid: RID = rid_glow if c[0] == 1 else rid_base
+		if rid != last_rid:
+			RenderingServer.canvas_item_add_set_transform(rid, t)
+			last_rid = rid
+		if c[4] == null:
+			RenderingServer.canvas_item_add_triangle_array(rid, c[3], c[1], c[2])
+		else:
+			RenderingServer.canvas_item_add_triangle_array(rid, c[3], c[1], c[2], c[4], PackedInt32Array(), PackedFloat32Array(), c[5])
+	RenderingServer.canvas_item_add_set_transform(rid_base, Transform2D.IDENTITY)
+	RenderingServer.canvas_item_add_set_transform(rid_glow, Transform2D.IDENTITY)
 
 const QUAD_IDX := [0, 1, 2, 0, 2, 3]
 var _quad_idx := PackedInt32Array(QUAD_IDX)
@@ -409,6 +471,9 @@ func _emit_poly(pts: PackedVector2Array, style) -> void:
 				uvs.append(Vector2((p - g.p0).dot(d) / dd, 0.5))
 		var cols := PackedColorArray()
 		cols.resize(pts.size()); cols.fill(Color(1, 1, 1, global_alpha))
+		if _rec:
+			_rec_cmds.append([1 if comp == "lighter" else 0, pts, cols, idx, uvs, _grad_tex(g).get_rid()])
+			return
 		RenderingServer.canvas_item_add_triangle_array(rid, idx, pts, cols, uvs, PackedInt32Array(), PackedFloat32Array(), _grad_tex(g).get_rid())
 	else:
 		var c: Color = style
@@ -566,6 +631,9 @@ func _font() -> Font:
 	return f
 
 func fill_text(s: String, x: float, y: float) -> void:
+	if _rec:
+		_rec_bad = true
+		return
 	var f := _font()
 	var fs := maxi(1, int(round(font_size * _sc())))
 	var size := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
@@ -581,11 +649,11 @@ func fill_text(s: String, x: float, y: float) -> void:
 	c.a *= global_alpha
 	_flush_cur()
 	if shadow_blur > 0.0 and shadow_color.a > 0.0:
-		var gc := Color(shadow_color.r, shadow_color.g, shadow_color.b, shadow_color.a * 0.10 * global_alpha)
-		for ang in range(0, 360, 45):
-			for rad in [2.0, 4.5]:
-				var o: Vector2 = Vector2(cos(deg_to_rad(ang)), sin(deg_to_rad(ang))) * float(rad) * _sc()
-				f.draw_string(_rid(), p + o, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, gc)
+		# Resplandor con 2 contornos de la fuente (antes 16 copias del texto: muy caro en la web)
+		var sc := _sc()
+		var ga := shadow_color.a * global_alpha
+		f.draw_string_outline(_rid(), p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(round(13.0 * sc))), Color(shadow_color, ga * 0.2))
+		f.draw_string_outline(_rid(), p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(1, int(round(6.0 * sc))), Color(shadow_color, ga * 0.4))
 	f.draw_string(_rid(), p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
 
 func measure_text(s: String) -> float:
