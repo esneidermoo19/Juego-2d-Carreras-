@@ -1,4 +1,5 @@
 FROM nginx:alpine
-COPY index.html /usr/share/nginx/html/index.html
-COPY icon.svg /usr/share/nginx/html/icon.svg
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY index.html icon.svg /usr/share/nginx/html/
+COPY play/ /usr/share/nginx/html/play/
 EXPOSE 80
