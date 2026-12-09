@@ -1,0 +1,12 @@
+{
+	auto_https off
+	admin off
+}
+:80 {
+	root * /srv
+	header /play/* Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+	header /index.html Cache-Control "no-cache"
+	file_server {
+		precompressed br gzip
+	}
+}

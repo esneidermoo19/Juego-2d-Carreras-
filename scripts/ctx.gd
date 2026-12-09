@@ -83,6 +83,90 @@ var _dash_off := 0.0
 
 var _fonts := {}
 
+# Lote de triángulos de color sólido (0 = base, 1 = glow): se envía en una sola llamada al RenderingServer.
+var _bp0 := PackedVector2Array(); var _bc0 := PackedColorArray(); var _bi0 := PackedInt32Array()
+var _bp1 := PackedVector2Array(); var _bc1 := PackedColorArray(); var _bi1 := PackedInt32Array()
+
+func _flush_batch(k: int) -> void:
+	if k == 0:
+		if _bi0.is_empty(): return
+		RenderingServer.canvas_item_add_triangle_array(rid_base, _bi0, _bp0, _bc0)
+		_bp0.clear(); _bc0.clear(); _bi0.clear()
+	else:
+		if _bi1.is_empty(): return
+		RenderingServer.canvas_item_add_triangle_array(rid_glow, _bi1, _bp1, _bc1)
+		_bp1.clear(); _bc1.clear(); _bi1.clear()
+
+# Antes de cualquier comando que no va al lote (líneas, texto, degradados) para mantener el orden de dibujo
+func _flush_cur() -> void:
+	_flush_batch(1 if comp == "lighter" else 0)
+
+func finish() -> void:
+	_flush_batch(0); _flush_batch(1)
+
+func _batch_add(pts: PackedVector2Array, idx: PackedInt32Array, c: Color) -> void:
+	var n := pts.size()
+	if comp == "lighter":
+		if _bp1.size() + n > 60000: _flush_batch(1)
+		var base := _bp1.size()
+		_bp1.append_array(pts)
+		_bc1.resize(base + n)
+		for i in range(base, base + n): _bc1[i] = c
+		var ib := _bi1.size(); _bi1.resize(ib + idx.size())
+		for i in range(idx.size()): _bi1[ib + i] = idx[i] + base
+	else:
+		if _bp0.size() + n > 60000: _flush_batch(0)
+		var base := _bp0.size()
+		_bp0.append_array(pts)
+		_bc0.resize(base + n)
+		for i in range(base, base + n): _bc0[i] = c
+		var ib := _bi0.size(); _bi0.resize(ib + idx.size())
+		for i in range(idx.size()): _bi0[ib + i] = idx[i] + base
+
+# Polilínea como franja de triángulos (uniones en inglete) para ir en el mismo lote.
+func _batch_line(src: PackedVector2Array, w: float, c: Color) -> void:
+	var pts := PackedVector2Array()
+	var last := Vector2(INF, INF)
+	for p in src:
+		if p.distance_squared_to(last) > 0.0001:
+			pts.append(p); last = p
+	var n := pts.size()
+	if n < 2:
+		return
+	var hw := w * 0.5
+	var verts := PackedVector2Array(); verts.resize(n * 2)
+	var prev_n := Vector2.ZERO
+	for i in range(n):
+		var nn: Vector2
+		if i < n - 1:
+			var d := (pts[i + 1] - pts[i]).normalized()
+			nn = Vector2(-d.y, d.x)
+		else:
+			nn = prev_n
+		var off: Vector2
+		if i == 0:
+			off = nn * hw
+		else:
+			var mt := prev_n + nn
+			if mt.length_squared() < 0.0001:
+				off = nn * hw
+			else:
+				mt = mt.normalized()
+				off = mt * (hw / maxf(mt.dot(nn), 0.35))
+		verts[i * 2] = pts[i] + off
+		verts[i * 2 + 1] = pts[i] - off
+		prev_n = nn
+	var idx := PackedInt32Array(); idx.resize((n - 1) * 6)
+	for i in range(n - 1):
+		var a := i * 2
+		var j := i * 6
+		idx[j] = a; idx[j + 1] = a + 1; idx[j + 2] = a + 2
+		idx[j + 3] = a + 1; idx[j + 4] = a + 3; idx[j + 5] = a + 2
+	_batch_add(verts, idx, c)
+
+const QUAD_IDX := [0, 1, 2, 0, 2, 3]
+var _quad_idx := PackedInt32Array(QUAD_IDX)
+
 func _init(n: Node2D) -> void:
 	node = n
 	var cv := n.get_canvas_item()
@@ -98,6 +182,8 @@ func _init(n: Node2D) -> void:
 var _glow_mat_ref: CanvasItemMaterial
 
 func begin() -> void:
+	_bp0.clear(); _bc0.clear(); _bi0.clear()
+	_bp1.clear(); _bc1.clear(); _bi1.clear()
 	RenderingServer.canvas_item_clear(rid_base)
 	RenderingServer.canvas_item_clear(rid_glow)
 	m = Transform2D.IDENTITY
@@ -299,6 +385,13 @@ func _emit_poly(pts: PackedVector2Array, style) -> void:
 		idx = PackedInt32Array()
 		for i in range(1, pts.size() - 1):
 			idx.append(0); idx.append(i); idx.append(i + 1)
+	if not (style is Grad):
+		var c0: Color = style
+		c0.a *= global_alpha
+		if c0.a > 0.0:
+			_batch_add(pts, idx, c0)
+		return
+	_flush_cur()
 	var rid := _rid()
 	if style is Grad:
 		var g: Grad = style
@@ -344,6 +437,12 @@ func fill() -> void:
 
 func fill_rect(x: float, y: float, w: float, h: float) -> void:
 	var pts := PackedVector2Array([m * Vector2(x, y), m * Vector2(x + w, y), m * Vector2(x + w, y + h), m * Vector2(x, y + h)])
+	if _clip == null and _fs is Color:
+		var c: Color = _fs
+		c.a *= global_alpha
+		if c.a > 0.0:
+			_batch_add(pts, _quad_idx, c)
+		return
 	if (w < 0) != (h < 0):
 		pts.reverse()
 	for poly in _clipped_polys(pts):
@@ -365,7 +464,7 @@ func _emit_line(pts: PackedVector2Array, style, width: float) -> void:
 		lines = Geometry2D.intersect_polyline_with_polygon(pts, _clip) if _clip.size() >= 3 else []
 	for ln in lines:
 		if ln.size() >= 2:
-			RenderingServer.canvas_item_add_polyline(_rid(), ln, PackedColorArray([c]), maxf(width, 0.6), true)
+			_batch_line(ln, maxf(width, 0.9), c)
 
 func _dashed(pts: PackedVector2Array) -> Array:
 	var out: Array = []
@@ -451,7 +550,7 @@ func _halo(is_fill: bool) -> void:
 			if (sp[1] or is_fill) and pts.size() > 2:
 				pts.append(pts[0])
 			if pts.size() >= 2:
-				RenderingServer.canvas_item_add_polyline(_rid(), pts, PackedColorArray([col]), wd, true)
+				_batch_line(pts, wd, col)
 
 # ---------- texto ----------
 func _font() -> Font:
@@ -480,6 +579,7 @@ func fill_text(s: String, x: float, y: float) -> void:
 		"bottom": p.y -= desc
 	var c: Color = _fs if _fs is Color else Color.WHITE
 	c.a *= global_alpha
+	_flush_cur()
 	if shadow_blur > 0.0 and shadow_color.a > 0.0:
 		var gc := Color(shadow_color.r, shadow_color.g, shadow_color.b, shadow_color.a * 0.10 * global_alpha)
 		for ang in range(0, 360, 45):

@@ -81,6 +81,7 @@ func _frame(delta: float) -> void:
 	if app["next"] != "":
 		app["scene"] = app["next"]; app["next"] = ""
 		enter(app["scene"])
+	ctx.finish()
 	if shot_mode: _shot_tick()
 	GInput.end_frame()
 

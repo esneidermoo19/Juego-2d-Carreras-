@@ -219,6 +219,19 @@
   document.getElementById('closeBtn').addEventListener('click', closeGame);
   addEventListener('keydown', e => { if (e.key === 'Escape' && player.classList.contains('open') && !document.fullscreenElement) closeGame(); });
   if (location.hash === '#jugar') openGame();
+
+  // Precarga del juego en segundo plano para que "Jugar ahora" abra al instante.
+  // En PC al quedar la página en reposo; en móvil solo cuando el dedo toca el botón (no gastamos datos).
+  let preloaded = false;
+  function preload() {
+    if (preloaded) return; preloaded = true;
+    for (const f of ['play/index.js', 'play/index.wasm', 'play/index.pck'])
+      fetch(f, { priority: 'low' }).catch(() => {});
+  }
+  const conn = navigator.connection || {};
+  if (!conn.saveData && matchMedia('(pointer:fine)').matches)
+    addEventListener('load', () => (window.requestIdleCallback || setTimeout)(preload, { timeout: 2500 }));
+  ['pointerenter', 'touchstart', 'focus'].forEach(ev => document.getElementById('playBtn').addEventListener(ev, preload, { passive: true }));
 </script>
 </body>
 </html>
