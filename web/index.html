@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Drag — Descargar</title>
+<link rel="icon" href="icon.svg">
+<style>
+  :root { --bg:#0b0614; --fg:#f2ecff; --mute:#a99cc4; --pink:#ff2bd6; --cyan:#22e6ff; --card:#160d27; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; background:radial-gradient(ellipse at 50% -10%, #3a0f5c 0%, var(--bg) 60%); color:var(--fg);
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; padding:48px 20px; }
+  h1 { font-size:clamp(48px,10vw,96px); font-weight:900; letter-spacing:.04em; font-style:italic;
+       background:linear-gradient(90deg,var(--pink),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent;
+       filter:drop-shadow(0 0 18px rgba(255,43,214,.45)); text-align:center; }
+  .tag { color:var(--mute); margin:8px 0 40px; text-align:center; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; width:100%; max-width:720px; }
+  .card { background:var(--card); border:1px solid #2c1d48; border-radius:16px; padding:28px; display:flex; flex-direction:column; gap:14px; }
+  .card h2 { font-size:22px; }
+  .card p { color:var(--mute); font-size:15px; line-height:1.5; flex:1; }
+  .btn { display:block; text-align:center; text-decoration:none; font-weight:700; font-size:17px; padding:14px; border-radius:10px; color:#0b0614; }
+  .android .btn { background:var(--cyan); box-shadow:0 0 22px rgba(34,230,255,.35); }
+  .windows .btn { background:var(--pink); box-shadow:0 0 22px rgba(255,43,214,.35); color:#fff; }
+  .btn:hover { filter:brightness(1.1); }
+  .size { font-size:13px; color:var(--mute); text-align:center; }
+  .help { max-width:720px; margin-top:40px; color:var(--mute); font-size:14px; line-height:1.6; }
+  .help h3 { color:var(--fg); font-size:16px; margin:16px 0 4px; }
+  .modes { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:36px; }
+  .modes span { border:1px solid #3a2760; border-radius:999px; padding:6px 14px; font-size:13px; letter-spacing:.08em; color:var(--cyan); }
+</style>
+</head>
+<body>
+  <h1>NEON DRAG</h1>
+  <p class="tag">Carreras de arrancones bajo luces de neón.</p>
+  <div class="modes"><span>CARRERA</span><span>PERSECUCIÓN</span><span>ATRACO</span><span>GARAJE</span></div>
+  <div class="grid">
+    <div class="card android">
+      <h2>Android</h2>
+      <p>APK para teléfonos y tabletas con Android 7 o superior. Controles táctiles.</p>
+      <a class="btn" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Android.apk">Descargar APK</a>
+      <div class="size">~57 MB</div>
+    </div>
+    <div class="card windows">
+      <h2>Windows</h2>
+      <p>Para Windows 10/11 de 64 bits. Descomprime el .zip y abre NeonDrag.exe.</p>
+      <a class="btn" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Windows.zip">Descargar para Windows</a>
+      <div class="size">~44 MB (.zip)</div>
+    </div>
+  </div>
+  <div class="help">
+    <h3>Instalar en Android</h3>
+    Abre el APK descargado. Si Android lo pide, permite "Instalar apps desconocidas" para tu navegador.
+    <h3>Abrir en Windows</h3>
+    Si aparece "Windows protegió su PC", pulsa "Más información" y luego "Ejecutar de todas formas". El juego no está firmado con un certificado comercial.
+    <h3>Controles en PC</h3>
+    Espacio / → acelerar · Shift / N / X nitro · ↑ ↓ o W S cambiar de carril.
+  </div>
+</body>
+</html>
