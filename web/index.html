@@ -2,91 +2,223 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neon Drag — Descargar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neon Drag — Pisa a fondo</title>
+<meta name="description" content="Arrancones bajo luces de neón. Juega gratis en el navegador o descárgalo para Android y Windows.">
+<meta name="theme-color" content="#0a0512">
+<meta property="og:title" content="NEON DRAG — Pisa a fondo">
+<meta property="og:description" content="Arrancones bajo luces de neón. Juega gratis en el navegador, Android o Windows.">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0b0614; --fg:#f2ecff; --mute:#a99cc4; --pink:#ff2bd6; --cyan:#22e6ff; --card:#160d27; }
+  :root {
+    --bg:#0a0512; --ink:#f4eeff; --mute:#9d8fbd; --line:#2a1a45;
+    --pink:#ff2bd6; --cyan:#22e6ff; --sun1:#ffd23f; --sun2:#ff3d7f;
+    --display:"Russo One", Impact, sans-serif; --body:"Chakra Petch", system-ui, sans-serif;
+  }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { min-height:100vh; background:radial-gradient(ellipse at 50% -10%, #3a0f5c 0%, var(--bg) 60%); color:var(--fg);
-         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; display:flex; flex-direction:column; align-items:center; padding:48px 20px; }
-  h1 { font-size:clamp(48px,10vw,96px); font-weight:900; letter-spacing:.04em; font-style:italic;
-       background:linear-gradient(90deg,var(--pink),var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent;
-       filter:drop-shadow(0 0 18px rgba(255,43,214,.45)); text-align:center; }
-  .tag { color:var(--mute); margin:8px 0 40px; text-align:center; font-size:18px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; width:100%; max-width:720px; }
-  .card { background:var(--card); border:1px solid #2c1d48; border-radius:16px; padding:28px; display:flex; flex-direction:column; gap:14px; }
-  .card h2 { font-size:22px; }
-  .card p { color:var(--mute); font-size:15px; line-height:1.5; flex:1; }
-  .btn { display:block; text-align:center; text-decoration:none; font-weight:700; font-size:17px; padding:14px; border-radius:10px; color:#0b0614; }
-  .android .btn { background:var(--cyan); box-shadow:0 0 22px rgba(34,230,255,.35); }
-  .windows .btn { background:var(--pink); box-shadow:0 0 22px rgba(255,43,214,.35); color:#fff; }
-  .btn:hover { filter:brightness(1.1); }
-  .size { font-size:13px; color:var(--mute); text-align:center; }
-  .help { max-width:720px; margin-top:40px; color:var(--mute); font-size:14px; line-height:1.6; }
-  .help h3 { color:var(--fg); font-size:16px; margin:16px 0 4px; }
-  .modes { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:36px; }
-  .modes span { border:1px solid #3a2760; border-radius:999px; padding:6px 14px; font-size:13px; letter-spacing:.08em; color:var(--cyan); }
-  .play { width:100%; max-width:960px; margin-bottom:40px; }
-  .stage { position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden; border:1px solid #2c1d48;
-           background:radial-gradient(ellipse at center,#2a0d45,#0b0614 70%); box-shadow:0 0 40px rgba(255,43,214,.18); }
-  .stage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .launch { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:pointer; border:0; background:none; color:var(--fg); font:inherit; width:100%; }
-  .launch .big { font-size:28px; font-weight:900; font-style:italic; letter-spacing:.06em; padding:18px 40px; border-radius:12px;
-                 background:linear-gradient(90deg,var(--pink),var(--cyan)); color:#0b0614; box-shadow:0 0 30px rgba(34,230,255,.35); }
-  .launch small { color:var(--mute); font-size:14px; }
-  .bar { display:flex; justify-content:space-between; align-items:center; margin-top:10px; color:var(--mute); font-size:13px; gap:12px; flex-wrap:wrap; }
-  .bar button { background:none; border:1px solid #3a2760; color:var(--cyan); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; }
-  .section { font-size:14px; letter-spacing:.2em; color:var(--mute); margin:0 0 14px; text-align:center; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--body); overflow-x:hidden; }
+  a { color:inherit; }
+
+  /* ---------- HERO ---------- */
+  .hero { position:relative; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+          text-align:center; padding:40px 20px 28vh; overflow:hidden; isolation:isolate; }
+  .sky { position:absolute; inset:0; z-index:-3;
+         background:linear-gradient(#07030f 0%, #1c0733 38%, #4a0b4f 56%, #0a0512 57%); }
+  .stars { position:absolute; inset:0 0 45% 0; z-index:-2; opacity:.7;
+           background-image:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 33% 8%,#fff,transparent),
+           radial-gradient(1.5px 1.5px at 58% 26%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),
+           radial-gradient(1px 1px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 46% 36%,#fff,transparent),
+           radial-gradient(1.5px 1.5px at 22% 40%,#fff,transparent),radial-gradient(1px 1px at 68% 44%,#fff,transparent); }
+  .sun { position:absolute; left:50%; top:56%; width:min(62vw,520px); aspect-ratio:1; transform:translate(-50%,-100%); z-index:-2; border-radius:50%;
+         background:linear-gradient(var(--sun1) 10%, var(--sun2) 70%);
+         -webkit-mask:linear-gradient(#000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 88%, transparent 88% 95%, #000 95%);
+                 mask:linear-gradient(#000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 88%, transparent 88% 95%, #000 95%);
+         filter:drop-shadow(0 0 60px rgba(255,61,127,.55)); }
+  .floor { position:absolute; left:-50%; right:-50%; top:56%; bottom:-10%; z-index:-1; perspective:260px; perspective-origin:50% 0; }
+  .grid { position:absolute; inset:0; transform:rotateX(62deg); transform-origin:top;
+          background-image:linear-gradient(var(--pink) 2px, transparent 2px), linear-gradient(90deg, var(--pink) 2px, transparent 2px);
+          background-size:70px 70px; animation:drive .55s linear infinite;
+          -webkit-mask:linear-gradient(transparent, #000 22%); mask:linear-gradient(transparent, #000 22%);
+          filter:drop-shadow(0 0 6px var(--pink)); }
+  @keyframes drive { to { background-position:0 70px; } }
+  .horizon { position:absolute; left:0; right:0; top:56%; height:2px; z-index:-1; background:var(--cyan); box-shadow:0 0 18px 3px var(--cyan); }
+
+  .kicker { font-weight:700; letter-spacing:.42em; font-size:13px; color:var(--cyan); text-shadow:0 0 12px rgba(34,230,255,.7); margin-bottom:10px; }
+  .logo { font-family:var(--display); font-size:clamp(64px,15vw,168px); line-height:.86; font-style:italic; letter-spacing:-.01em;
+          transform:skewX(-8deg); color:#fff;
+          text-shadow:0 0 6px #fff, 0 0 18px var(--pink), 0 0 42px var(--pink), 0 0 90px var(--pink);
+          animation:flicker 6s infinite; }
+  .logo span { display:block; color:transparent; -webkit-text-stroke:2px var(--cyan); text-shadow:0 0 22px rgba(34,230,255,.8); }
+  @keyframes flicker { 0%,91%,95%,100% { opacity:1 } 92% { opacity:.55 } 93% { opacity:1 } 94% { opacity:.7 } }
+  .tagline { margin:22px auto 34px; max-width:560px; font-size:clamp(16px,2.2vw,20px); color:#d9cdf2; line-height:1.45; }
+  .tagline b { color:var(--sun1); }
+
+  .cta { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .btn { --c:var(--pink); position:relative; display:inline-flex; align-items:center; gap:12px; cursor:pointer; text-decoration:none;
+         font-family:var(--display); font-size:clamp(18px,2.4vw,22px); letter-spacing:.06em; padding:18px 34px; border:0;
+         transform:skewX(-10deg); transition:transform .15s, box-shadow .15s, filter .15s; }
+  .btn > * { transform:skewX(10deg); }
+  .btn svg { width:22px; height:22px; flex:none; }
+  .btn.play { background:linear-gradient(90deg,var(--pink),#ff6a3d); color:#fff; box-shadow:0 0 0 2px #ffffff22 inset, 0 0 34px rgba(255,43,214,.55); }
+  .btn.dl { background:transparent; color:var(--cyan); box-shadow:0 0 0 2px var(--cyan) inset, 0 0 26px rgba(34,230,255,.3); }
+  .btn:hover { transform:skewX(-10deg) translateY(-3px); filter:brightness(1.12); }
+  .btn:active { transform:skewX(-10deg) translateY(0); }
+  .hint { margin-top:16px; font-size:13px; color:var(--mute); }
+  .scroll { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:12px; letter-spacing:.3em; color:var(--mute); text-decoration:none; }
+
+  /* ---------- SECTIONS ---------- */
+  section.block { max-width:1080px; margin:0 auto; padding:90px 22px; }
+  .h2 { font-family:var(--display); font-style:italic; font-size:clamp(34px,5vw,54px); transform:skewX(-6deg); margin-bottom:8px; }
+  .h2 em { font-style:inherit; color:var(--pink); text-shadow:0 0 22px rgba(255,43,214,.6); }
+  .sub { color:var(--mute); margin-bottom:38px; font-size:17px; }
+
+  .modes { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+  .mode { position:relative; padding:26px 22px 24px; background:linear-gradient(160deg,#170b2a,#0e0719); border:1px solid var(--line);
+          clip-path:polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+  .mode::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); box-shadow:0 0 14px var(--accent); }
+  .mode .n { font-family:var(--display); font-size:13px; letter-spacing:.2em; color:var(--accent); }
+  .mode h3 { font-family:var(--display); font-size:26px; font-style:italic; margin:6px 0 8px; }
+  .mode p { color:#c4b8df; line-height:1.5; font-size:15px; }
+
+  .downloads { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .plat { display:flex; gap:18px; align-items:center; padding:24px; border:1px solid var(--line); background:#0f0820; text-decoration:none;
+          transition:border-color .15s, transform .15s, box-shadow .15s; }
+  .plat:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 40px -12px var(--accent); }
+  .plat .ico { width:58px; height:58px; flex:none; display:grid; place-items:center; color:var(--accent); border:2px solid var(--accent); transform:skewX(-8deg); }
+  .plat .ico svg { width:30px; height:30px; transform:skewX(8deg); }
+  .plat h3 { font-family:var(--display); font-size:22px; }
+  .plat p { color:var(--mute); font-size:14px; margin-top:3px; }
+  .plat .go { margin-left:auto; font-family:var(--display); color:var(--accent); font-size:26px; }
+  .plat.mine { border-color:var(--accent); }
+  .plat .tag { display:none; font-size:11px; letter-spacing:.18em; color:var(--bg); background:var(--accent); padding:2px 8px; margin-left:8px; vertical-align:middle; font-family:var(--body); font-weight:700; }
+  .plat.mine .tag { display:inline-block; }
+
+  .faq { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:26px; margin-top:44px; color:#c4b8df; font-size:15px; line-height:1.55; }
+  .faq h4 { color:var(--ink); font-size:16px; margin-bottom:6px; }
+  kbd { font-family:var(--body); font-weight:700; font-size:12px; border:1px solid #4a3577; border-bottom-width:3px; border-radius:5px; padding:1px 7px; color:var(--ink); background:#1a0f2e; }
+
+  footer { text-align:center; padding:40px 20px 60px; color:#5f5280; font-size:13px; letter-spacing:.15em; border-top:1px solid var(--line); }
+
+  /* ---------- PLAYER ---------- */
+  .player { position:fixed; inset:0; z-index:50; background:rgba(5,2,10,.94); backdrop-filter:blur(6px); display:none; flex-direction:column; align-items:center; justify-content:center; padding:16px; }
+  .player.open { display:flex; }
+  .screen { position:relative; width:min(100%, calc((100svh - 90px) * 16 / 9)); aspect-ratio:16/9; background:#000; box-shadow:0 0 0 2px var(--pink), 0 0 60px rgba(255,43,214,.4); }
+  .screen iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .pbar { display:flex; gap:10px; margin-top:14px; }
+  .pbar button { font-family:var(--body); font-weight:700; letter-spacing:.1em; font-size:13px; padding:9px 16px; background:transparent; color:var(--ink);
+                 border:1px solid #4a3577; cursor:pointer; }
+  .pbar button:hover { border-color:var(--cyan); color:var(--cyan); }
+  .rotate { display:none; color:var(--mute); font-size:13px; margin-top:10px; }
+  @media (orientation:portrait) and (max-width:700px) { .rotate { display:block; } }
+
+  @media (prefers-reduced-motion:reduce) { .grid, .logo { animation:none; } }
 </style>
 </head>
 <body>
-  <h1>NEON DRAG</h1>
-  <p class="tag">Carreras de arrancones bajo luces de neón.</p>
-  <div class="modes"><span>CARRERA</span><span>PERSECUCIÓN</span><span>ATRACO</span><span>GARAJE</span></div>
-  <section class="play">
-    <div class="stage" id="stage">
-      <button class="launch" id="launch" type="button">
-        <span class="big">&#9654; JUGAR AHORA</span>
-        <small>En el navegador, sin instalar nada · ~15 MB la primera vez</small>
-      </button>
-    </div>
-    <div class="bar">
-      <span>Funciona en PC y en el móvil (gira el teléfono en horizontal).</span>
-      <button id="fs" type="button" hidden>Pantalla completa</button>
-    </div>
-  </section>
-  <p class="section">O DESCÁRGALO</p>
-  <div class="grid">
-    <div class="card android">
-      <h2>Android</h2>
-      <p>APK para teléfonos y tabletas con Android 7 o superior. Controles táctiles.</p>
-      <a class="btn" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Android.apk">Descargar APK</a>
-      <div class="size">~57 MB</div>
-    </div>
-    <div class="card windows">
-      <h2>Windows</h2>
-      <p>Para Windows 10/11 de 64 bits. Descomprime el .zip y abre NeonDrag.exe.</p>
-      <a class="btn" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Windows.zip">Descargar para Windows</a>
-      <div class="size">~44 MB (.zip)</div>
-    </div>
+
+<header class="hero">
+  <div class="sky"></div><div class="stars"></div><div class="sun"></div>
+  <div class="horizon"></div><div class="floor"><div class="grid"></div></div>
+
+  <div class="kicker">CARRERAS CALLEJERAS · 2D</div>
+  <h1 class="logo">NEON<span>DRAG</span></h1>
+  <p class="tagline">Un semáforo, cuatro carriles y cero frenos. <b>Pisa a fondo</b>, suelta el nitro en el momento justo y deja a la policía comiéndose tu humo.</p>
+
+  <div class="cta">
+    <button class="btn play" id="playBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>JUGAR AHORA</span>
+    </button>
+    <a class="btn dl" id="dlBtn" href="#descargar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg><span id="dlLabel">DESCARGAR</span>
+    </a>
   </div>
-  <div class="help">
-    <h3>Instalar en Android</h3>
-    Abre el APK descargado. Si Android lo pide, permite "Instalar apps desconocidas" para tu navegador.
-    <h3>Abrir en Windows</h3>
-    Si aparece "Windows protegió su PC", pulsa "Más información" y luego "Ejecutar de todas formas". El juego no está firmado con un certificado comercial.
-    <h3>Controles en PC</h3>
-    Espacio / → acelerar · Shift / N / X nitro · ↑ ↓ o W S cambiar de carril.
+  <p class="hint">Gratis · Sin registro · Navegador, Android y Windows</p>
+  <a class="scroll" href="#modos">▼ MODOS</a>
+</header>
+
+<section class="block" id="modos">
+  <h2 class="h2">Elige tu <em>problema</em></h2>
+  <p class="sub">Cada modo es una forma distinta de meterte en líos.</p>
+  <div class="modes">
+    <article class="mode" style="--accent:var(--cyan)"><div class="n">01</div><h3>Carrera</h3><p>Uno contra uno, semáforo en rojo. El que mejor sale y mejor mete el nitro, gana.</p></article>
+    <article class="mode" style="--accent:var(--pink)"><div class="n">02</div><h3>Persecución</h3><p>Cuatro autos, cuatro carriles y la policía pegada al parachoques. Esquiva o te cierran el paso.</p></article>
+    <article class="mode" style="--accent:var(--sun1)"><div class="n">03</div><h3>Atraco</h3><p>Hiciste el golpe. Ahora toca escapar con el botín sin chocar.</p></article>
+    <article class="mode" style="--accent:#7cff6b"><div class="n">04</div><h3>Garaje</h3><p>14 máquinas, motos incluidas. Mejora motor, turbo, nitro y llantas con lo que ganes.</p></article>
   </div>
+</section>
+
+<section class="block" id="descargar">
+  <h2 class="h2">Llévatelo <em>a casa</em></h2>
+  <p class="sub">Versión completa, sin conexión. Elige tu máquina.</p>
+  <div class="downloads">
+    <a class="plat" id="dl-android" style="--accent:var(--cyan)" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Android.apk">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.87 3.23A11.4 11.4 0 0012 8.1c-1.76 0-3.42.38-4.91 1.05L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg></div>
+      <div><h3>Android <span class="tag">TU EQUIPO</span></h3><p>APK · 57 MB · Android 7+</p></div>
+      <span class="go">↓</span>
+    </a>
+    <a class="plat" id="dl-windows" style="--accent:var(--pink)" href="https://github.com/esneidermoo19/Juego-2d-Carreras-/releases/latest/download/NeonDrag-Windows.zip">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
+      <div><h3>Windows <span class="tag">TU EQUIPO</span></h3><p>ZIP · 44 MB · Windows 10/11 64-bit</p></div>
+      <span class="go">↓</span>
+    </a>
+  </div>
+
+  <div class="faq">
+    <div><h4>Instalar en Android</h4>Abre el APK. Si te lo pide, permite <i>"Instalar apps desconocidas"</i> para tu navegador.</div>
+    <div><h4>Abrir en Windows</h4>Descomprime y abre <b>NeonDrag.exe</b>. Si sale "Windows protegió su PC": <i>Más información → Ejecutar de todas formas</i>.</div>
+    <div><h4>Controles</h4><kbd>Espacio</kbd> / <kbd>→</kbd> acelerar · <kbd>Shift</kbd> nitro · <kbd>↑</kbd><kbd>↓</kbd> carril. En el móvil, botones en pantalla.</div>
+  </div>
+</section>
+
+<footer>NEON DRAG · HECHO CON GODOT · <a href="https://github.com/esneidermoo19/Juego-2d-Carreras-">CÓDIGO</a></footer>
+
+<div class="player" id="player" role="dialog" aria-label="Jugar Neon Drag">
+  <div class="screen" id="screen"></div>
+  <div class="pbar">
+    <button id="fsBtn" type="button">⛶ PANTALLA COMPLETA</button>
+    <button id="closeBtn" type="button">✕ SALIR</button>
+  </div>
+  <p class="rotate">Gira el teléfono en horizontal ↻</p>
+</div>
+
 <script>
-  const stage = document.getElementById('stage'), fs = document.getElementById('fs');
-  document.getElementById('launch').addEventListener('click', () => {
-    const f = document.createElement('iframe');
-    f.src = 'play/index.html'; f.allow = 'autoplay; fullscreen; gamepad'; f.allowFullscreen = true;
-    stage.replaceChildren(f); fs.hidden = false; f.focus();
-  });
-  fs.addEventListener('click', () => (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage));
+  const ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isWin = /Windows/i.test(ua);
+  const mine = isAndroid ? document.getElementById('dl-android') : isWin ? document.getElementById('dl-windows') : null;
+  if (mine) {
+    mine.classList.add('mine');
+    const dl = document.getElementById('dlBtn');
+    dl.href = mine.href;
+    document.getElementById('dlLabel').textContent = isAndroid ? 'DESCARGAR APK' : 'DESCARGAR PARA PC';
+  }
+
+  const player = document.getElementById('player'), screenEl = document.getElementById('screen');
+  function openGame() {
+    if (!screenEl.firstChild) {
+      const f = document.createElement('iframe');
+      f.src = 'play/index.html'; f.allow = 'autoplay; fullscreen; gamepad'; f.allowFullscreen = true;
+      screenEl.appendChild(f);
+    }
+    player.classList.add('open'); document.body.style.overflow = 'hidden';
+    setTimeout(() => screenEl.firstChild.focus(), 50);
+    if (matchMedia('(pointer:coarse)').matches) goFull();
+  }
+  function closeGame() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    screenEl.replaceChildren(); player.classList.remove('open'); document.body.style.overflow = '';
+  }
+  function goFull() {
+    const el = screenEl, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(el)).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+  }
+  document.getElementById('playBtn').addEventListener('click', openGame);
+  document.getElementById('fsBtn').addEventListener('click', goFull);
+  document.getElementById('closeBtn').addEventListener('click', closeGame);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && player.classList.contains('open') && !document.fullscreenElement) closeGame(); });
+  if (location.hash === '#jugar') openGame();
 </script>
 </body>
 </html>
